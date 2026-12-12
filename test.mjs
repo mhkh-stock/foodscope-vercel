@@ -137,6 +137,8 @@ async function handlerTests(){
   check('real review ok',r.status===201,r.data);
   r=await cust.req('POST','/api/saved/2');
   check('save vendor',r.status===200);
+  r=await cust.req('POST','/api/saved',{vendor_id:2});
+  check('save vendor depth-1 shape',r.status===200);
   // CSRF: mutation without token fails (fresh client with cookie only is
   // covered by handler logic; here check token present path worked above)
 
@@ -228,6 +230,11 @@ async function handlerTests(){
   const c2=client(h2);
   r=await c2.req('GET','/health');
   check('fail-closed health admin/email false',r.data.admin_configured===false&&r.data.email_configured===false,r.data);
+  check('health reports db not configured',r.data.db_configured===false,r.data);
+  const hDb=createHandler({store:{list:async()=>{const e=new Error('relation "vendors" does not exist');e.code='42P01';throw e;},
+    find:async()=>null},env:{NODE_ENV:'production'},now:()=>NOW});
+  r=await client(hDb).req('GET','/api/vendors');
+  check('unmigrated DB is honest 503, not 500',r.status===503&&/not migrated/.test(r.data.error),r.data);
   r=await c2.req('POST','/api/auth/register-customer',{name:'X',email:'x@example.com',password:'password123'});
   check('no-email registration 503',r.status===503,r.data);
   check('no account created fail-closed',store2._data.users.length===0);

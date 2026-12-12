@@ -20,6 +20,17 @@ const required = [
   'lib/memory-store.mjs',
   'lib/schema.mjs',
   'lib/db.mjs',
+  'lib/adapter.mjs',
+  'api/auth/[b].mjs',
+  'api/vendors/[b].mjs',
+  'api/notifications/[b].mjs',
+  'api/manager/[b].mjs',
+  'api/admin/[b].mjs',
+  'api/reviews/[b]/[c].mjs',
+  'api/admin/[b]/[c].mjs',
+  'api/manager/[b]/[c].mjs',
+  'api/admin/[b]/[c]/[d].mjs',
+  'api/manager/[b]/[c]/[d].mjs',
   'api/[...path].mjs',
   'vercel.json',
   'package.json',
@@ -35,12 +46,12 @@ for (const f of required) {
 
 // Vercel Function adapter: must exist and export the Node req/res handler
 // wired to the app's web-standard core handler.
-const adapterPath = path.join(DIR, 'api/[...path].mjs');
+const adapterPath = path.join(DIR, 'lib/adapter.mjs');
 if (fs.existsSync(adapterPath)) {
   const adapter = fs.readFileSync(adapterPath, 'utf8');
   for (const needle of ['createHandler', 'export default']) {
     if (!adapter.includes(needle)) {
-      console.error('API ADAPTER BROKEN: api/[...path].mjs missing ' + needle); failed = true;
+      console.error('API ADAPTER BROKEN: lib/adapter.mjs missing ' + needle); failed = true;
     }
   }
 }
