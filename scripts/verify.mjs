@@ -15,6 +15,8 @@ const required = [
   'public/app.js',
   'public/styles.css',
   'public/favicon.svg',
+  'public/update.js',
+  'public/version.json',
   'lib/core.mjs',
   'lib/store-pg.mjs',
   'lib/memory-store.mjs',
@@ -145,6 +147,23 @@ for (const f of files.filter((x) => /\.(mjs|js|json|html|md|sql)$/.test(x)
     console.error('POSSIBLE BREVO KEY in ' + rel); failed = true;
   }
 }
+
+// Original FoodScope frontend restored (v1.2.0): hero/nav/panels present,
+// SAMPLE + directory-only honesty kept, version files in sync.
+try {
+  const html = fs.readFileSync(path.join(DIR, 'public/index.html'), 'utf8');
+  const appJs = fs.readFileSync(path.join(DIR, 'public/app.js'), 'utf8');
+  const vj = JSON.parse(fs.readFileSync(path.join(DIR, 'public/version.json'), 'utf8'));
+  const upd = fs.readFileSync(path.join(DIR, 'public/update.js'), 'utf8');
+  const pkgV = JSON.parse(fs.readFileSync(path.join(DIR, 'package.json'), 'utf8')).version;
+  for (const m of ['homeHero', 'catRail', 'cityPills', 'Voice Tour', '/update.js', '/favicon.svg'])
+    if (!html.includes(m)) { console.error('ORIGINAL FRONTEND MARKER MISSING in index.html: ' + m); failed = true; }
+  for (const m of ['renderManager', 'renderAdmin', 'SAMPLE', 'does not take'])
+    if (!appJs.includes(m)) { console.error('ORIGINAL FRONTEND MARKER MISSING in app.js: ' + m); failed = true; }
+  if (!upd.includes('APP_VERSION="' + vj.version + '"') || pkgV !== vj.version) {
+    console.error('VERSION OUT OF SYNC: version.json=' + vj.version + ' package.json=' + pkgV); failed = true;
+  }
+} catch (e) { console.error('FRONTEND CHECK FAILED: ' + e.message); failed = true; }
 
 if (failed) process.exit(1);
 console.log('verify: OK (' + migrations.length + ' migration(s), no secrets found)');

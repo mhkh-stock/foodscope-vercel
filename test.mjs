@@ -208,6 +208,27 @@ async function handlerTests(){
   r=await mgr.req('POST','/api/uploads',{kind:'proof',content_base64:Buffer.from('notanimage').toString('base64')});
   check('bad magic bytes rejected',r.status===400,r.data);
 
+  // Original-frontend endpoints (v1.2.0): audit log, review reply/note,
+  // manager update-requests, emergency edit/delete, unsuspend
+  r=await owner.req('GET','/api/admin/audit-log');
+  check('admin audit-log lists entries',r.status===200&&Array.isArray(r.data.log)&&r.data.log.length>0,r.data);
+  r=await mgr.req('GET','/api/manager/update-requests');
+  check('manager update-requests own list',r.status===200&&Array.isArray(r.data.update_requests),r.data);
+  r=await owner.req('POST','/api/admin/vendors/2/emergency-edit',{reason:'fix',fields:{name:'X'}});
+  check('emergency edit needs 5+ char reason',r.status===400,r.data);
+  r=await owner.req('POST','/api/admin/vendors/2/emergency-edit',{reason:'safety correction',fields:{area:'Gulberg III'}});
+  check('emergency edit applies + audits',r.status===200&&(await store.get('vendors',2)).area==='Gulberg III',r.data);
+  r=await owner.req('POST','/api/admin/vendors/2/suspend',{reason:'test'});
+  r=await owner.req('POST','/api/admin/vendors/2/unsuspend',{});
+  check('unsuspend restores approved',(await store.get('vendors',2)).status==='approved');
+  const revRow=store._data.reviews[0];
+  if(revRow){
+    r=await owner.req('POST',`/api/admin/reviews/${revRow.id}/reply`,{reply:'Thanks for the feedback'});
+    check('admin review reply stored',r.status===200,r.data);
+    r=await anon.req('GET','/api/vendors/2');
+    check('public review shows admin reply',r.status===200&&r.data.vendor.reviews.some(x=>x.admin_reply==='Thanks for the feedback'),r.data.vendor?.reviews);
+  }
+
   // Export excludes secrets
   r=await owner.req('GET','/api/admin/export');
   check('export has vendors, no password hashes',r.status===200&&Array.isArray(r.data.vendors)

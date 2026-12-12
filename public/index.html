@@ -1,25 +1,75 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FoodScope — Taste Pakistan</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/styles.css"></head>
-<body><header><div class="row"><h1>FoodScope</h1><span class="muted" style="color:#cfe3dc">Food directory</span>
-<span style="flex:1"></span><span id="who"></span>
-<button class="secondary" id="notifBtn" hidden>Alerts</button>
-<button class="secondary" id="authBtn">Sign in</button></div></header>
-<main>
-<section class="card"><p style="margin-top:0">Directory only: this site takes no food orders. Contact the vendor by phone or WhatsApp shown on each listing.</p>
-<div class="rowflex"><input id="q" placeholder="Search vendors, dishes, cities…" style="flex:2">
-<input id="city" placeholder="City" style="flex:1"><select id="cat" style="flex:1"><option value="">All categories</option></select>
-<label><input type="checkbox" id="openNow" style="width:auto"> Open now</label>
-<button id="searchBtn">Search</button></div><p class="muted" id="listNote"></p></section>
-<section id="vendors" class="grid"></section>
-<section id="detail"></section>
-<section class="card" id="panel" hidden></section>
-<section class="card"><h2>Contact</h2><p class="muted">Messages are stored for the admin. No automatic reply is sent.</p>
-<label>Name<input id="cName"></label><label>Email<input id="cEmail" type="email"></label>
-<label>Message<textarea id="cMsg" rows="3"></textarea></label><button id="cSend">Send</button>
-<h3>Newsletter</h3><p class="muted">Subscribe for occasional updates. Emails are sent only when the admin sends one.</p>
-<label>Email<input id="nEmail" type="email"></label><button id="nSend" class="secondary">Subscribe</button></section>
-</main><div id="toast"></div>
-<dialog id="authDlg"><h2 id="authTitle">Sign in</h2><div id="authBody"></div>
-<button class="secondary" onclick="document.getElementById('authDlg').close()">Close</button></dialog>
-<script src="/app.js"></script><script src="/update.js" defer></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FoodScope — Pakistani Food Directory</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="logo">🍽️ Food<span>Scope</span></div>
+  <nav class="topnav" aria-label="Main navigation">
+    <a href="#/" data-nav>Directory</a>
+    <a href="#/about" data-nav>About</a>
+    <a href="#/contact" data-nav>Contact</a>
+    <a href="#/privacy" data-nav>Privacy</a>
+    <a href="#/terms" data-nav>Terms</a>
+  </nav>
+  <div class="top-actions">
+    <button class="ghost small" id="soundToggle" title="Sound on/off">🔊 Sound: On</button>
+    <button class="ghost small" id="tourBtn" title="Voice tour of the dashboard">🎙️ Voice Tour</button>
+    <span id="whoBox" class="muted"></span>
+  </div>
+</header>
+
+<section class="hero" id="homeHero" hidden>
+  <div class="hero-inner">
+    <p class="hero-kicker">PAKISTAN'S FOOD DIRECTORY</p>
+    <h1>Good food, near you.</h1>
+    <p class="hero-sub">Approved restaurants, karahi houses, BBQ spots and sweet shops — across Pakistan. Prices in PKR.</p>
+    <div class="hero-search">
+      <input id="topSearch" placeholder="Search vendors, dishes, cities… (press Enter)">
+      <button class="small" onclick="applyFilters()">Search</button>
+    </div>
+    <div class="hero-filters">
+      <label class="sr-only" for="catFilter">Category</label>
+      <select id="catFilter"><option value="">All categories</option></select>
+      <label class="sr-only" for="cityFilter">City</label>
+      <input id="cityFilter" placeholder="City — e.g. Lahore">
+      <label class="sr-only" for="sortSel">Sort vendors</label>
+      <select id="sortSel"><option value="">Sort: Featured</option><option value="rating">Top rated</option><option value="reviews">Most reviewed</option><option value="name">Name A–Z</option></select>
+      <button class="small ghost" onclick="applyFilters()">Apply filters</button>
+    </div>
+    <div class="cat-rail-wrap">
+      <button class="rail-btn" type="button" aria-label="Scroll categories left" onclick="scrollRail(-1)">‹</button>
+      <div class="cat-rail" id="catRail" role="list"></div>
+      <button class="rail-btn" type="button" aria-label="Scroll categories right" onclick="scrollRail(1)">›</button>
+    </div>
+    <div class="city-pills" id="cityPills">
+      <button type="button" onclick="setCity('')">All cities</button>
+      <button type="button" onclick="setCity('Lahore')">Lahore</button>
+      <button type="button" onclick="setCity('Karachi')">Karachi</button>
+      <button type="button" onclick="setCity('Peshawar')">Peshawar</button>
+      <button type="button" onclick="setCity('Islamabad')">Islamabad</button>
+    </div>
+  </div>
+</section>
+
+<div class="layout">
+  <main class="main" id="app"><p class="muted">Loading FoodScope…</p></main>
+</div>
+<footer class="footer">
+  <a href="#/" data-nav>Directory</a>
+  <a href="#/login" data-nav>Log in</a>
+  <a href="#/register" data-nav>Register</a>
+  <a href="#/manager" data-nav>Manager Panel</a>
+  <a href="#/admin" data-nav>Admin Panel</a>
+  <a href="#/account" data-nav>Change password</a>
+  <span class="muted">FoodScope lists approved food businesses across Pakistan. Prices in PKR.</span>
+</footer>
+<script src="/app.js"></script>
+<script src="/update.js" defer></script>
+</body>
+</html>

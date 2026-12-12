@@ -8,6 +8,13 @@ only to owner/uploader through the auth-checked function. Conversion of
 the original Node/SQLite app with the 2026-12-11 phase-2 fixes included.
 Original app/repo untouched — never push this package into it.
 
+v1.2.0: the original FoodScope frontend (hero, category rail, city pills,
+vendor pages, manager/admin panels, voice tour) is restored in `public/`,
+adapted only at the API layer to this package's endpoints. Directory-only
+honesty is kept: no orders are taken here (order endpoint returns 410),
+SAMPLE listings stay labelled with ordering/reviews disabled, and
+sign-in/registration are email-only (no phone codes are sent).
+
 Routing note (verified live 2026-12-12): plain Vercel Functions route a
 dynamic file segment to ONE path segment, so `api/[...path].mjs` alone
 does NOT catch `/api/auth/login` (multi-segment paths returned Vercel's
